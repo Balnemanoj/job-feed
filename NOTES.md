@@ -1,0 +1,7 @@
+# NOTES
+**What broke:** `min_years` read the LAST number, so "0-2 yrs" counted as 2 and "1-3 years" as 3 (freshers dropped). `normalize_city` looked up aliases case-sensitively ("Bangalore" stayed as is). `dedupe` compared raw case-sensitive text, so "DATA ANALYST"/"pune" were not duplicates.
+**Changed:** `min_years` takes the lowest (first) number (also handles decimals and "6 months"). `normalize_city` ignores case/extra spaces. `dedupe` key = company + title + normalized city, case/space-folded; first copy kept; URL tracking params never matter. Tests untouched.
+**Also fixed (not in the tests):** `fresher_feed` deduped BEFORE filtering, so a senior post with the same company+title+city could hide a fresher one. It now filters first (real data: 164 -> 176 posts).
+**Added (backend track):** `search(jobs, city, role_contains, fresher_only=True)` (city accepts aliases, title match is case-insensitive, newest first, input never mutated) and Flask `GET /jobs?city=Pune&q=analyst` returning a JSON list (`fresher_only=false` also supported). 9 extra tests in `tests/test_search.py`.
+**Threw away:** hiding "Senior ..." titles marked Fresher (e.g. J002): looks like noisy data, not in the spec, left alone. Also skipped pagination, caching, a database and the frontend track.
+**Not done:** not deployed from my sandbox (no network); `gunicorn app:app` / Procfile / requirements.txt are ready, see README.
